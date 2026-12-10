@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const paths = {
   errors: "cjs/shared/errors",
+  html: "cjs/html/index",
   pdf: "cjs/pdf/index",
   svg: "cjs/svg/index",
   types: "cjs/shared/types",

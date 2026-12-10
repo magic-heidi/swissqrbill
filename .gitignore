@@ -9,6 +9,7 @@ node_modules
 /lib
 /pdf
 /svg
+/html
 /errors
 /types
 /utils

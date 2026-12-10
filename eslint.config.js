@@ -11,6 +11,7 @@ export default [
       "src/shared/qr-code-generator.ts",
       "pdf",
       "svg",
+      "html",
       "utils",
       "types",
       "errors"
