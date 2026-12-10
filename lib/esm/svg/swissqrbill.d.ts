@@ -56,9 +56,5 @@ export declare class SwissQRBill {
     get element(): SVGElement;
     private _render;
     private _renderQRCode;
-    private _formatAddress;
-    private _getLineCountOfText;
-    private _fitTextToWidth;
-    private _ellipsis;
     private _addRectangle;
 }
