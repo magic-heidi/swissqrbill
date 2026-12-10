@@ -185,6 +185,25 @@ export interface SVGOptions extends QRBillOptions {
 
 }
 
+export interface HTMLOptions extends Omit<QRBillOptions, "fontName"> {
+
+  /**
+   * Font family used for the QR-Bill.
+   *
+   * @default 'Arial'
+   */
+  fontName?: string & {} | FontName;
+
+  /**
+   * Whether you want to show the text `Separate before paying in` rather than the scissors icons.
+   *
+   * **Warning:** Setting **separate** to true sets **scissors** to false. To disable scissors and separate, you have to set both options to false.
+   *
+   * @default `false`
+   */
+  separate?: boolean;
+}
+
 export type Language = Exclude<QRBillOptions["language"], undefined>;
 export type FontName = Exclude<QRBillOptions["fontName"], undefined>;
 export type Currency = Exclude<Data["currency"], undefined>;

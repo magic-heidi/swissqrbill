@@ -1,14 +1,13 @@
 import { SVG } from "svg-engine";
 
 import { cleanData } from "swissqrbill:shared:cleaner.js";
+import { ellipsis, fitTextToWidth, formatAddress, getLineCountOfText } from "swissqrbill:shared:text-layout.js";
 import { translations } from "swissqrbill:shared:translations.js";
 import { validateData } from "swissqrbill:shared:validator.js";
 import { SwissQRCode } from "swissqrbill:svg";
 import { formatAmount, formatIBAN, formatReference, getReferenceType, mm2px, pt2mm } from "swissqrbill:utils";
 
-import { calculateTextWidth } from "./character-width.js";
-
-import type { Creditor, Data, Debtor, FontName, Language, QRTheme, SVGOptions } from "swissqrbill:types";
+import type { Data, FontName, Language, QRTheme, SVGOptions } from "swissqrbill:types";
 
 /**
  * The SwissQRBill class creates the Payment Part with the QR Code as an SVG.
@@ -105,7 +104,7 @@ export class SwissQRBill {
 
   private _render() {
 
-    const formattedCreditorAddress = this._formatAddress(this.data.creditor);
+    const formattedCreditorAddress = formatAddress(this.data.creditor);
     let receiptLineCount = 0;
     let paymentPartLineCount = 0;
 
@@ -163,7 +162,7 @@ export class SwissQRBill {
 
     let receiptCreditorAddressLines: string[] = [];
     for(const line of formattedCreditorAddress){
-      const messageLines = this._fitTextToWidth(line, mm2px(52), 2, "8pt");
+      const messageLines = fitTextToWidth(line, mm2px(52), 2, "8pt");
       receiptCreditorAddressLines = [...receiptCreditorAddressLines, ...messageLines];
     }
 
@@ -200,7 +199,7 @@ export class SwissQRBill {
     // Debtor
     if(this.data.debtor !== undefined){
 
-      const formattedDebtorAddress = this._formatAddress(this.data.debtor);
+      const formattedDebtorAddress = formatAddress(this.data.debtor);
 
       receiptTextContainer.addTSpan(translations[this.language].payableBy)
         .x(0)
@@ -211,7 +210,7 @@ export class SwissQRBill {
 
       let receiptDebtorAddressLines: string[] = [];
       for(const line of formattedDebtorAddress){
-        const messageLines = this._fitTextToWidth(line, mm2px(52), 2, "8pt");
+        const messageLines = fitTextToWidth(line, mm2px(52), 2, "8pt");
         receiptDebtorAddressLines = [...receiptDebtorAddressLines, ...messageLines];
       }
 
@@ -409,7 +408,7 @@ export class SwissQRBill {
 
     let paymentPartCreditorAddressLines: string[] = [];
     for(const line of formattedCreditorAddress){
-      const messageLines = this._fitTextToWidth(line, mm2px(52), 2, "8pt");
+      const messageLines = fitTextToWidth(line, mm2px(52), 2, "8pt");
       paymentPartCreditorAddressLines = [...paymentPartCreditorAddressLines, ...messageLines];
     }
 
@@ -459,8 +458,8 @@ export class SwissQRBill {
       const referenceType = getReferenceType(this.data.reference);
       const maxLines = referenceType === "QRR" || referenceType === "SCOR" ? 3 : 4;
       const lengthInPixel = mm2px(87);
-      const linesOfMessage = this._getLineCountOfText(this.data.message, lengthInPixel, "10pt");
-      const linesOfAdditionalInformation = this._getLineCountOfText(shouldRenderAdditionalInformation ? this.data.additionalInformation : undefined, lengthInPixel, "10pt");
+      const linesOfMessage = getLineCountOfText(this.data.message, lengthInPixel, "10pt");
+      const linesOfAdditionalInformation = getLineCountOfText(shouldRenderAdditionalInformation ? this.data.additionalInformation : undefined, lengthInPixel, "10pt");
 
       if(shouldRenderAdditionalInformation){
 
@@ -469,7 +468,7 @@ export class SwissQRBill {
           // QRR and SCOR have 1 line for the message and 2 lines for the additional information
 
           if(this.data.message !== undefined){
-            paymentPartRightTextContainer.addTSpan(this._ellipsis(this.data.message, lengthInPixel, "10pt"))
+            paymentPartRightTextContainer.addTSpan(ellipsis(this.data.message, lengthInPixel, "10pt"))
               .x(0)
               .dy("11pt")
               .fontFamily(this.font)
@@ -484,7 +483,7 @@ export class SwissQRBill {
           if(this.data.message !== undefined){
 
             const maxLinesOfMessage = maxLines - linesOfAdditionalInformation;
-            const messageLines = this._fitTextToWidth(this.data.message, lengthInPixel, maxLinesOfMessage, "10pt");
+            const messageLines = fitTextToWidth(this.data.message, lengthInPixel, maxLinesOfMessage, "10pt");
 
             for(let i = 0; i < maxLinesOfMessage; i++){
               paymentPartRightTextContainer.addTSpan(messageLines[i])
@@ -501,7 +500,7 @@ export class SwissQRBill {
 
         }
 
-        const additionalInformationLines = this._fitTextToWidth(this.data.additionalInformation!, lengthInPixel, linesOfAdditionalInformation, "10pt");
+        const additionalInformationLines = fitTextToWidth(this.data.additionalInformation!, lengthInPixel, linesOfAdditionalInformation, "10pt");
         for(let i = 0; i < linesOfAdditionalInformation; i++){
           paymentPartRightTextContainer.addTSpan(additionalInformationLines[i])
             .x(0)
@@ -513,7 +512,7 @@ export class SwissQRBill {
         }
 
       } else if(this.data.message !== undefined){
-        const messageLines = this._fitTextToWidth(this.data.message, lengthInPixel, maxLines, "10pt");
+        const messageLines = fitTextToWidth(this.data.message, lengthInPixel, maxLines, "10pt");
         for(let i = 0; i < maxLines; i++){
           paymentPartRightTextContainer.addTSpan(messageLines[i])
             .x(0)
@@ -530,7 +529,7 @@ export class SwissQRBill {
     // Debtor
     if(this.data.debtor !== undefined){
 
-      const formattedDebtorAddress = this._formatAddress(this.data.debtor);
+      const formattedDebtorAddress = formatAddress(this.data.debtor);
 
       paymentPartRightTextContainer.addTSpan(translations[this.language].payableBy)
         .x(0)
@@ -541,7 +540,7 @@ export class SwissQRBill {
 
       let paymentPartDebtorAddressLines: string[] = [];
       for(const line of formattedDebtorAddress){
-        const messageLines = this._fitTextToWidth(line, mm2px(52), 2, "8pt");
+        const messageLines = fitTextToWidth(line, mm2px(52), 2, "8pt");
         paymentPartDebtorAddressLines = [...paymentPartDebtorAddressLines, ...messageLines];
       }
 
@@ -585,120 +584,6 @@ export class SwissQRBill {
       .y("17mm");
 
     this.instance.appendInstance(qrCode.instance);
-
-  }
-
-
-  private _formatAddress(data: Creditor | Debtor): string[] {
-    const countryPrefix = data.country !== "CH" ? `${data.country} - ` : "";
-    if(data.buildingNumber !== undefined){
-      return [data.name, `${data.address} ${data.buildingNumber}`, `${countryPrefix}${data.zip} ${data.city}`];
-    } else {
-      return [data.name, data.address, `${countryPrefix}${data.zip} ${data.city}`];
-    }
-  }
-
-
-  private _getLineCountOfText(text: string | undefined, lengthInPixel: number, size: "10pt" | "8pt") {
-    if(text === undefined){
-      return 0;
-    } else {
-      let lines = 0;
-      let remainder = calculateTextWidth(text, size);
-      while(remainder > 1){
-        lines++;
-        remainder -= lengthInPixel;
-      }
-      return lines;
-    }
-  }
-
-
-  private _fitTextToWidth(text: string, lengthInPixel: number, maxLines: number, size: "10pt" | "8pt"): string[] {
-
-    const remainder = text.split(/([ |-])/g);
-    let lines: string[] = [];
-    let currentLine = "";
-
-    const checkCurrentLine = (currentLine: string): { leftover: string; lines: string[]; } => {
-      const lines: string[] = [];
-      let leftover: string = "";
-      if(calculateTextWidth(currentLine, size) > lengthInPixel){
-        const currentWordRemainder = currentLine.split("");
-        let currentWord = "";
-        while(currentWordRemainder.length > 0){
-          if(calculateTextWidth(currentWord, size) <= lengthInPixel){
-            currentWord += currentWordRemainder.shift();
-          } else {
-            lines.push(currentWord);
-            currentWord = "";
-          }
-        }
-        if(currentWord !== ""){
-          leftover = currentWord;
-        }
-      } else {
-        lines.push(currentLine);
-      }
-      return { leftover, lines };
-    };
-
-    while(remainder.length > 0){
-
-      const nextWord = remainder.shift()!;
-      const separator = remainder.shift() ?? "";
-
-      if(calculateTextWidth(currentLine + nextWord + separator, size) <= lengthInPixel){
-        currentLine += nextWord + separator;
-      } else {
-        if(currentLine !== ""){
-          const { leftover, lines: newLines } = checkCurrentLine(currentLine);
-          lines.push(...newLines);
-          currentLine = leftover + nextWord + separator;
-        } else {
-          currentLine = nextWord + separator;
-        }
-      }
-    }
-    if(currentLine !== "" && currentLine !== " "){
-      const { leftover, lines: newLines } = checkCurrentLine(currentLine);
-      lines.push(...newLines);
-      if(leftover !== ""){
-        lines.push(leftover);
-      }
-    }
-
-    if(lines.length > maxLines){
-      lines = lines.slice(0, maxLines);
-      lines[lines.length - 1] = this._ellipsis(lines[lines.length - 1], lengthInPixel, size);
-    }
-
-    return lines;
-
-  }
-
-
-  private _ellipsis(text: string, lengthInPixel: number, size: "10pt" | "8pt"): string {
-
-    let result = "";
-
-    if(calculateTextWidth(text, size) > lengthInPixel){
-      for(let c = 0; c < text.length; c++){
-        if(calculateTextWidth(`${result}${text[c]}...`, size) <= lengthInPixel){
-          result += text[c];
-        } else {
-          break;
-        }
-      }
-    } else {
-      return text;
-    }
-
-    if(result.substr(-1) === " "){
-      result = result.slice(0, -1);
-    }
-
-    return `${result}...`;
 
   }
 

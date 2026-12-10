@@ -13,6 +13,7 @@
     "paths": {
       "swissqrbill:bundle": ["src/bundle/index.js"],
       "swissqrbill:errors": ["src/shared/errors.js"],
+      "swissqrbill:html": ["src/html/index.js"],
       "swissqrbill:pdf": ["src/pdf/index.js"],
       "swissqrbill:shared:*": ["src/shared/*"],
       "swissqrbill:svg": ["src/svg/index.js"],
