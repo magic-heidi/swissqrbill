@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir build
           cp package.json package-lock.json README.md LICENSE build/
-          cp -R lib pdf svg errors types utils build/
+          cp -R lib pdf svg html errors types utils build/
 
       - name: Publish build branch
         uses: peaceiris/actions-gh-pages@v4.1.0

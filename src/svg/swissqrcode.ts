@@ -1,6 +1,6 @@
 import { SVG } from "svg-engine";
 
-import { renderQRCode, renderSwissCross } from "swissqrbill:shared:qr-code.js";
+import { renderQRCodePath, renderSwissCross } from "swissqrbill:shared:qr-code.js";
 import { QRTheme } from "swissqrbill:shared:qr-theme.js";
 
 import type { ValidationError } from "swissqrbill:errors";
@@ -25,27 +25,21 @@ export class SwissQRCode {
 
     this.instance.width(`${size}mm`);
     this.instance.height(`${size}mm`);
+    this.instance.viewBox(0, 0, size, size);
 
     const resolvedTheme = QRTheme.resolve(theme);
 
-    renderQRCode(data, size, (xPos, yPos, blockSize) => {
-      this.instance
-        .addRect(
-          `${xPos}mm`,
-          `${yPos}mm`,
-          `${blockSize}mm`,
-          `${blockSize}mm`
-        )
-        .fill(resolvedTheme.moduleColor);
-    });
+    this.instance
+      .addPath(renderQRCodePath(data, size))
+      .fill(resolvedTheme.moduleColor);
 
     renderSwissCross(size, (xPos, yPos, width, height, fillColor) => {
       this.instance
         .addRect(
-          `${xPos}mm`,
-          `${yPos}mm`,
-          `${width}mm`,
-          `${height}mm`
+          xPos,
+          yPos,
+          width,
+          height
         )
         .fill(fillColor);
     }, resolvedTheme);

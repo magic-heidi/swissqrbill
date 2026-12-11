@@ -109,6 +109,34 @@ export function renderQRCode(data: Data, size: number, renderBlockFunction: (x: 
 }
 
 
+/**
+ * Renders all dark QR code modules as a single SVG path `d` attribute in a coordinate system of `size` × `size`.
+ * Every module edge is computed from the absolute grid position, so adjacent modules share identical edges after rounding.
+ *
+ * @internal
+ */
+export function renderQRCodePath(data: Data, size: number): string {
+
+  const commands: string[] = [];
+
+  renderQRCode(data, size, (xPos, yPos, blockSize) => {
+    const x1 = roundCoordinate(xPos);
+    const y1 = roundCoordinate(yPos);
+    const x2 = roundCoordinate(xPos + blockSize);
+    const y2 = roundCoordinate(yPos + blockSize);
+    commands.push(`M${x1} ${y1}H${x2}V${y2}H${x1}z`);
+  });
+
+  return commands.join("");
+
+}
+
+
+function roundCoordinate(value: number): number {
+  return Math.round(value * 10000) / 10000;
+}
+
+
 export function renderSwissCross(
   size: number,
   renderRectFunction: (x: number, y: number, width: number, height: number, fillColor: string) => void,

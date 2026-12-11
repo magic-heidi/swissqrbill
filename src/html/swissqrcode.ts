@@ -1,4 +1,4 @@
-import { renderQRCode, renderSwissCross } from "swissqrbill:shared:qr-code.js";
+import { renderQRCodePath, renderSwissCross } from "swissqrbill:shared:qr-code.js";
 import { QRTheme } from "swissqrbill:shared:qr-theme.js";
 
 import { escapeHTML } from "./escape.js";
@@ -40,19 +40,18 @@ export class SwissQRCode {
 
 
 /**
- * Renders the QR code modules and the swiss cross as SVG `<rect>` elements in a coordinate system of `size` × `size` (mm).
+ * Renders the QR code modules as a single SVG `<path>` and the swiss cross as SVG `<rect>` elements in a coordinate system of `size` × `size` (mm).
  *
  * @internal
  */
 export function renderQRCodeShapes(data: Data, size: number, theme?: QRTheme): string {
 
   const resolvedTheme = QRTheme.resolve(theme);
-  const rects: string[] = [];
-  const rect = (x: number, y: number, width: number, height: number, fill: string) => rects.push(`<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${escapeHTML(fill)}"/>`);
+  const shapes: string[] = [`<path d="${renderQRCodePath(data, size)}" fill="${escapeHTML(resolvedTheme.moduleColor)}"/>`];
+  const rect = (x: number, y: number, width: number, height: number, fill: string) => shapes.push(`<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${escapeHTML(fill)}"/>`);
 
-  renderQRCode(data, size, (x, y, blockSize) => rect(x, y, blockSize, blockSize, resolvedTheme.moduleColor));
   renderSwissCross(size, rect, resolvedTheme);
 
-  return rects.join("");
+  return shapes.join("");
 
 }
