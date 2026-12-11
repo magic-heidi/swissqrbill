@@ -1,0 +1,4 @@
+{
+  "main": "../lib/cjs/html/index.cjs",
+  "types": "../lib/cjs/html/index.d.ts"
+}
