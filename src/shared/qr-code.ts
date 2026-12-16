@@ -87,13 +87,17 @@ export function generateQRData(data: Data): string {
 }
 
 
-export function renderQRCode(data: Data, size: number, renderBlockFunction: (x: number, y: number, blockSize: number) => void): void {
-
+function encodeQRCode(data: Data): qrcodegen.QrCode {
   const qrData = generateQRData(data);
   const eci = qrcodegen.QrSegment.makeEci(26);
   const segments = qrcodegen.QrSegment.makeSegments(qrData);
-  const qrCode = qrcodegen.QrCode.encodeSegments([eci, ...segments], qrcodegen.QrCode.Ecc.MEDIUM, 10, 25, -1, false);
 
+  return qrcodegen.QrCode.encodeSegments([eci, ...segments], qrcodegen.QrCode.Ecc.MEDIUM, 10, 25, -1, false);
+}
+
+
+export function renderQRCode(data: Data, size: number, renderBlockFunction: (x: number, y: number, blockSize: number) => void): void {
+  const qrCode = encodeQRCode(data);
   const blockSize = size / qrCode.size;
 
   for(let x = 0; x < qrCode.size; x++){
@@ -104,9 +108,36 @@ export function renderQRCode(data: Data, size: number, renderBlockFunction: (x: 
         renderBlockFunction(xPos, yPos, blockSize);
       }
     }
+  }
+}
 
+
+/**
+ * Renders all dark QR code modules as a single SVG path.
+ * The path uses a grid of whole modules (one unit per module) and merges horizontally adjacent modules into a single rectangle.
+ * Scale it by `size / moduleCount` to get a QR code of `size` × `size`.
+ *
+ * @internal
+ */
+export function renderQRCodePath(data: Data): { d: string; moduleCount: number; } {
+  const qrCode = encodeQRCode(data);
+  const commands: string[] = [];
+
+  for(let y = 0; y < qrCode.size; y++){
+    for(let x = 0; x < qrCode.size; x++){
+      if(!qrCode.getModule(x, y)){
+        continue;
+      }
+      const start = x;
+      while(x + 1 < qrCode.size && qrCode.getModule(x + 1, y)){
+        x++;
+      }
+      const length = x - start + 1;
+      commands.push(`M${start} ${y}h${length}v1h-${length}z`);
+    }
   }
 
+  return { d: commands.join(""), moduleCount: qrCode.size };
 }
 
 
