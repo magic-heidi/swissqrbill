@@ -39,7 +39,7 @@ export interface PDFRow {
     fontName?: string;
     /** Font size of the text inside the row. */
     fontSize?: number;
-    /** A header row gets inserted automatically on new pages. Only one header row is allowed. */
+    /** A header row gets inserted automatically on new pages. If multiple rows are header rows, all of them that come before a new page get inserted. Header rows are kept on the same page as the row after them. */
     header?: boolean;
     /** Height of the row. Overrides minHeight and maxHeight. */
     height?: number;
@@ -141,8 +141,9 @@ export declare class Table {
     constructor(data: PDFTable);
     private getCurrentPage;
     /**
-     * Attaches the table to a PDFKit document instance beginning on the current page. It will create a new page with for
-     * every row that no longer fits on a page.
+     * Attaches the table to a PDFKit document instance beginning on the current page. It will create a new page for every
+     * row that no longer fits on a page. New pages get the size and layout of the current page and the document's margins.
+     * If the document has no page yet, a page is added with the document's options, using A4 if no size is set.
      *
      * @param doc The PDFKit document instance.
      * @param x The horizontal position in points where the table be placed.
