@@ -19,8 +19,8 @@ Customize the QR-code modules and Swiss cross colors by passing `qrTheme` in the
 ```ts
 const qrBill = new SwissQRBill(data, {
   qrTheme: {
-    cross: { bgColor: "#1D4ED8" },
-    moduleColor: "#1D4ED8"
+    moduleColor: "#1D4ED8",
+    cross: { bgColor: "#1D4ED8" }
   }
 });
 ```

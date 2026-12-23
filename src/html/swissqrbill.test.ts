@@ -134,7 +134,6 @@ const messageAndAdditionalInfoWithQRRef: Data = {
 
 
 describe("html swissqrbill", () => {
-
   test.each(["King’s Park Road", "Lake – Park Road"])("keeps the complete address on both slip halves: %s", address => {
     const data = {
       ...minimalRequired,
