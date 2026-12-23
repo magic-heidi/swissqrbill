@@ -29,6 +29,9 @@ export function getLineCountOfText(text: string | undefined, lengthInPixel: numb
 
 
 export function fitTextToWidth(text: string, lengthInPixel: number, maxLines: number, size: "10pt" | "8pt"): string[] {
+  if(maxLines < 1){
+    return [];
+  }
 
   const remainder = text.split(/([ |-])/g);
   let lines: string[] = [];
@@ -38,7 +41,7 @@ export function fitTextToWidth(text: string, lengthInPixel: number, maxLines: nu
     const lines: string[] = [];
     let leftover: string = "";
     if(calculateTextWidth(currentLine, size) > lengthInPixel){
-      const currentWordRemainder = currentLine.split("");
+      const currentWordRemainder = Array.from(currentLine);
       let currentWord = "";
       while(currentWordRemainder.length > 0){
         if(calculateTextWidth(currentWord, size) <= lengthInPixel){
@@ -97,9 +100,9 @@ export function ellipsis(text: string, lengthInPixel: number, size: "10pt" | "8p
   let result = "";
 
   if(calculateTextWidth(text, size) > lengthInPixel){
-    for(let c = 0; c < text.length; c++){
-      if(calculateTextWidth(`${result}${text[c]}...`, size) <= lengthInPixel){
-        result += text[c];
+    for(const character of text){
+      if(calculateTextWidth(`${result}${character}...`, size) <= lengthInPixel){
+        result += character;
       } else {
         break;
       }
