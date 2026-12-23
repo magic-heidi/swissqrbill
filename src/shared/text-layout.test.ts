@@ -14,7 +14,7 @@ describe("text layout", () => {
   });
 
   test("measures accented letters like their base letter", () => {
-    expect(calculateTextWidth("Kovačević", "8pt"))
+    expect(calculateTextWidth("Kovačević", "8pt")) // cspell:disable-line
       .toBe(calculateTextWidth("Kovacevic", "8pt")); // cspell:disable-line
   });
 
