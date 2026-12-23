@@ -135,6 +135,18 @@ const messageAndAdditionalInfoWithQRRef: Data = {
 
 describe("html swissqrbill", () => {
 
+  test.each(["King’s Park Road", "Lake – Park Road"])("keeps the complete address on both slip halves: %s", address => {
+    const data = {
+      ...minimalRequired,
+      creditor: { ...minimalRequired.creditor, address, buildingNumber: 5 }
+    };
+    const street = `${address} 5`;
+    const html = extractHTMLTextLines(new HTMLSwissQRBill(data).toString());
+    const svg = extractSVGTextLines(new SVGSwissQRBill(data).toString());
+    expect(html.filter(line => line === street)).toHaveLength(2);
+    expect(svg.filter(line => line === street)).toHaveLength(2);
+  });
+
   describe("snapshots", () => {
 
     test("full data with QR reference", () => {

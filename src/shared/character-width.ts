@@ -385,15 +385,12 @@ export const arial10pt = {
 };
 
 export function calculateTextWidth(text: string, size: "10pt" | "8pt") {
+  const widths = size === "8pt" ? arial8pt : arial10pt;
+  // Estimate unlisted glyphs with the width of M. A NaN breaks every subsequent line fit.
+  const fallback = widths[77];
   let width = 0;
-  if(size === "8pt"){
-    for(let c = 0; c < text.length; c++){
-      width += arial8pt[text.charCodeAt(c)];
-    }
-  } else if(size === "10pt"){
-    for(let c = 0; c < text.length; c++){
-      width += arial10pt[text.charCodeAt(c)];
-    }
+  for(const character of text){
+    width += widths[character.charCodeAt(0)] ?? fallback;
   }
   return width;
 }
