@@ -433,8 +433,8 @@ export function calculateTextWidth(text: string, size: "10pt" | "8pt") {
 
   for(const character of text.normalize("NFC")){
     width += widths[character.charCodeAt(0)] ??
-    widths[character.normalize("NFD").charCodeAt(0)] ??
-    fallback;
+      widths[character.normalize("NFD").charCodeAt(0)] ??
+      fallback;
   }
 
   return width;
